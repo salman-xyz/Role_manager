@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LifeInvader Role Manager — Visual Discord role selection and Dyno command generator.">
+    <title>LifeInvader Role Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="main-content" id="main-content">
+        <!-- View: Role Manager -->
+        <section id="view-role-manager" class="page-view active" aria-labelledby="role-manager-title">
+            <header class="page-header">
+                <div>
+                    <h1 id="role-manager-title" class="page-title">Role Manager</h1>
+                    <p class="page-description">
+                        Select roles to add or remove, enter the target Discord username, and copy the generated Dyno command for manual execution.
+                    </p>
+                </div>
+            </header>
+
+            <!-- Combined Command Generator -->
+            <section class="card command-generator" aria-labelledby="command-generator-title">
+                <div class="command-top-row">
+                    <div class="command-title-group">
+                        <h2 id="command-generator-title" class="section-title">Combined Command Generator</h2>
+                        <div class="selection-summary" aria-live="polite">
+                            <span class="counter-badge">
+                                Selected: <strong id="selected-count">0</strong>
+                            </span>
+                            <span class="counter-detail add-detail">+<span id="add-count">0</span> add</span>
+                            <span class="counter-detail remove-detail">&minus;<span id="remove-count">0</span> remove</span>
+                        </div>
+                    </div>
+                    <div class="command-actions">
+                        <button type="button" id="clear-selection-btn" class="btn btn-secondary" disabled>
+                            Clear Selection
+                        </button>
+                        <button type="button" id="copy-command-btn" class="btn btn-primary" disabled>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Copy Command
+                        </button>
+                    </div>
+                </div>
+
+                <div class="command-inputs-grid">
+                    <div class="input-group">
+                        <label for="username-input" class="input-label">Discord Username</label>
+                        <div class="input-wrapper">
+                            <span class="input-prefix" aria-hidden="true">@</span>
+                            <input
+                                type="text"
+                                id="username-input"
+                                class="text-input with-prefix"
+                                placeholder="e.g. gxplayz222"
+                                autocomplete="off"
+                                spellcheck="false"
+                                aria-describedby="username-hint"
+                            >
+                            <button
+                                type="button"
+                                id="clear-username-btn"
+                                class="input-clear-btn"
+                                aria-label="Clear username"
+                                hidden
+                            >&times;</button>
+                        </div>
+                        <p id="username-hint" class="input-hint">
+                            Enter the target Discord username (do not enter the bot ID).
+                        </p>
+                    </div>
+
+                    <div class="output-group">
+                        <label for="command-output" class="input-label">Generated Dyno Command</label>
+                        <div class="command-box" id="command-box">
+                            <code id="command-output" class="command-code placeholder">
+                                Enter a Discord username and select at least one role to generate the command.
+                            </code>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search & Filter Bar -->
+            <section class="search-toolbar" aria-label="Search roles">
+                <div class="search-input-wrap">
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        type="search"
+                        id="role-search-input"
+                        class="text-input search-input"
+                        placeholder="Search by role name, role ID, or category..."
+                        autocomplete="off"
+                        aria-label="Search roles by name, ID, or category"
+                    >
+                    <div class="search-right-controls">
+                        <kbd class="kbd-shortcut" aria-hidden="true">Ctrl + K</kbd>
+                        <button
+                            type="button"
+                            id="clear-search-btn"
+                            class="btn-link"
+                            hidden
+                        >Clear</button>
+                    </div>
+                </div>
+                <div class="search-meta" aria-live="polite">
+                    <span id="search-results-text">Showing all categories</span>
+                </div>
+            </section>
+
+            <!-- Role Selection Categories Grid -->
+            <section id="categories-grid" class="categories-grid" aria-label="Role categories">
+                <!-- Populated dynamically by script.js -->
+            </section>
+
+            <!-- Empty Search State -->
+            <div id="empty-search-state" class="empty-state" hidden>
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <h3>No matching roles found</h3>
+                <p>Try searching a different role name, Discord Role ID, or category name.</p>
+                <button type="button" id="reset-search-btn" class="btn btn-secondary">Clear Search</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="roles.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
