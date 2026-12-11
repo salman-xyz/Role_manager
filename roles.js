@@ -65,6 +65,7 @@ const ROLE_CATEGORIES = [
         name: 'ADs Department',
         roles: [
             { name: 'Director of Department', id: '1052103273856901160' },
+            { name: 'Deputy of Department', id: '1166464403835715614' },
             { name: 'Director of ADs', id: '1009565394551439470' },
             { name: 'Deputy Director of ADs', id: '1167092967106936982' }
         ]
@@ -73,6 +74,8 @@ const ROLE_CATEGORIES = [
         id: 'news-department',
         name: 'News Department',
         roles: [
+            { name: 'Director of Department', id: '1052103273856901160' },
+            { name: 'Deputy of Department', id: '1166464403835715614' },
             { name: 'Director of News', id: '975485311410901033' },
             { name: 'Deputy Director of News', id: '1088107808467193886' },
             { name: 'Senior Reporter', id: '1243646362654871552' },
@@ -83,6 +86,8 @@ const ROLE_CATEGORIES = [
         id: 'event-department',
         name: 'Event Department',
         roles: [
+            { name: 'Director of Department', id: '1052103273856901160' },
+            { name: 'Deputy of Department', id: '1166464403835715614' },
             { name: 'Director of events', id: '1009037723715244043' },
             { name: 'Deputy Director of Events', id: '1150835887974920333' },
             { name: 'Senior Event Manager', id: '1243645393976430664' },
@@ -96,6 +101,8 @@ const ROLE_CATEGORIES = [
         id: 'internal-affairs-department',
         name: 'Internal Affairs Department',
         roles: [
+            { name: 'Director of Department', id: '1052103273856901160' },
+            { name: 'Deputy of Department', id: '1166464403835715614' },
             { name: 'Director of Internal affairs', id: '1278409388255608842' },
             { name: 'Deputy Director of Internal Affairs', id: '1278718391418355897' },
             { name: 'Internal Affairs', id: '1013120507513675826' }
@@ -105,6 +112,8 @@ const ROLE_CATEGORIES = [
         id: 'human-resource-department',
         name: 'Human Resource Department',
         roles: [
+            { name: 'Director of Department', id: '1052103273856901160' },
+            { name: 'Deputy of Department', id: '1166464403835715614' },
             { name: 'Director of Human resource', id: '1288854390429585542' },
             { name: 'Deputy Director of Human Resource', id: '1288853759165993021' },
             { name: 'Human Resource', id: '1290537038499549275' }
