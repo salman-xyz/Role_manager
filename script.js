@@ -111,6 +111,46 @@
         return { valid: true, error: '' };
     }
 
+    // Score how strongly a piece of text matches the search query.
+    // Higher score = better match, used to move the searched role to the top.
+    function scoreText(text, query) {
+        if (!query) return 0;
+        const value = text.toLowerCase();
+        if (value === query) return 3;       // exact match
+        if (value.startsWith(query)) return 2; // starts with query
+        if (value.includes(query)) return 1;   // contains query
+        return 0;
+    }
+
+    // Append text to an element, wrapping the matching part in a <mark> highlight.
+    function appendHighlightedText(element, text, query) {
+        element.textContent = '';
+        if (!query) {
+            element.textContent = text;
+            return;
+        }
+
+        const lower = text.toLowerCase();
+        const index = lower.indexOf(query);
+        if (index === -1) {
+            element.textContent = text;
+            return;
+        }
+
+        const before = text.slice(0, index);
+        const match = text.slice(index, index + query.length);
+        const after = text.slice(index + query.length);
+
+        if (before) element.appendChild(document.createTextNode(before));
+
+        const mark = document.createElement('mark');
+        mark.className = 'search-highlight';
+        mark.textContent = match;
+        element.appendChild(mark);
+
+        if (after) element.appendChild(document.createTextNode(after));
+    }
+
     /* ======================================================================
        Command Generation
        ====================================================================== */
@@ -215,7 +255,7 @@
         });
     }
 
-    function createRoleElement(role) {
+    function createRoleElement(role, query = '', score = 0) {
         const action = state.selectedRoles.get(role.id);
 
         const li = document.createElement('li');
@@ -223,13 +263,14 @@
         li.dataset.roleId = role.id;
         if (action === 'add') li.classList.add('selected-add');
         if (action === 'remove') li.classList.add('selected-remove');
+        if (query && score > 0) li.classList.add('search-match');
 
         const info = document.createElement('div');
         info.className = 'role-info';
 
         const nameSpan = document.createElement('span');
         nameSpan.className = 'role-name';
-        nameSpan.textContent = role.name;
+        appendHighlightedText(nameSpan, role.name, query);
         info.appendChild(nameSpan);
 
         const actions = document.createElement('div');
@@ -269,23 +310,42 @@
         let visibleCategories = 0;
         let visibleRoles = 0;
 
-        ROLE_CATEGORIES.forEach((category) => {
-            const categoryMatches = category.name.toLowerCase().includes(query);
-            const matchingRoles = query
-                ? category.roles.filter(
-                    (role) =>
-                        categoryMatches ||
-                        role.name.toLowerCase().includes(query) ||
-                        role.id.toLowerCase().includes(query)
-                )
-                : category.roles;
+        // Build scored entries per category so best matches can float to the top.
+        let entries = ROLE_CATEGORIES.map((category) => {
+            const categoryScore = scoreText(category.name, query);
 
-            if (matchingRoles.length === 0) {
-                return;
+            let roleEntries = category.roles.map((role) => {
+                const nameScore = scoreText(role.name, query);
+                const idScore = query && role.id.toLowerCase().includes(query) ? 2 : 0;
+                let score = Math.max(nameScore, idScore);
+
+                // If the category name itself matches, keep all its roles visible.
+                if (query && categoryScore > 0 && score === 0) {
+                    score = 1;
+                }
+                return { role, score };
+            });
+
+            if (query) {
+                roleEntries = roleEntries.filter((entry) => entry.score > 0);
             }
 
+            // Best match first inside the card.
+            roleEntries.sort((a, b) => b.score - a.score);
+
+            const bestScore = roleEntries.length ? roleEntries[0].score : 0;
+            return { category, roleEntries, bestScore, categoryScore };
+        });
+
+        if (query) {
+            entries = entries.filter((entry) => entry.roleEntries.length > 0);
+            // Cards containing the strongest match appear first (top of the grid).
+            entries.sort((a, b) => (b.bestScore - a.bestScore) || (b.categoryScore - a.categoryScore));
+        }
+
+        entries.forEach(({ category, roleEntries }) => {
             visibleCategories += 1;
-            visibleRoles += matchingRoles.length;
+            visibleRoles += roleEntries.length;
 
             const card = document.createElement('article');
             card.className = 'category-card';
@@ -295,19 +355,19 @@
 
             const title = document.createElement('h3');
             title.className = 'category-title';
-            title.textContent = category.name;
+            appendHighlightedText(title, category.name, query);
 
             const count = document.createElement('span');
             count.className = 'category-count';
-            count.textContent = String(matchingRoles.length);
+            count.textContent = String(roleEntries.length);
 
             header.appendChild(title);
             header.appendChild(count);
 
             const list = document.createElement('ul');
             list.className = 'role-list';
-            matchingRoles.forEach((role) => {
-                list.appendChild(createRoleElement(role));
+            roleEntries.forEach(({ role, score }) => {
+                list.appendChild(createRoleElement(role, query, score));
             });
 
             card.appendChild(header);
